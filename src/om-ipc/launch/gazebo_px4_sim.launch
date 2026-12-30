@@ -1,0 +1,51 @@
+<launch>
+    <!-- Gazebo Classic 11 + PX4 SITL v1.14.3 + MAVROS + OM-IPC bridge -->
+    <arg name="gui" default="true"/>
+    <arg name="verbose" default="false"/>
+    <arg name="interactive" default="false"/>
+    <arg name="auto_arm_offboard" default="true"/>
+    <arg name="world" default="$(find om_ipc)/gazebo/worlds/om_ipc_obstacles.world"/>
+    <arg name="sdf" default="$(find om_ipc)/gazebo/models/iris_om_ipc_lidar/iris_om_ipc_lidar.sdf"/>
+    <arg name="x" default="0"/>
+    <arg name="y" default="0"/>
+    <arg name="z" default="0.1"/>
+
+    <include file="$(find px4)/launch/mavros_posix_sitl.launch">
+        <arg name="vehicle" value="iris"/>
+        <arg name="sdf" value="$(arg sdf)"/>
+        <arg name="world" value="$(arg world)"/>
+        <arg name="gui" value="$(arg gui)"/>
+        <arg name="verbose" value="$(arg verbose)"/>
+        <arg name="interactive" value="$(arg interactive)"/>
+        <arg name="x" value="$(arg x)"/>
+        <arg name="y" value="$(arg y)"/>
+        <arg name="z" value="$(arg z)"/>
+    </include>
+
+    <node pkg="om_ipc" type="px4_gazebo_bridge.py" name="px4_gazebo_bridge" output="screen">
+        <param name="auto_arm_offboard" value="$(arg auto_arm_offboard)"/>
+        <param name="world_file" value="$(arg world)"/>
+        <param name="world_frame" value="world"/>
+        <param name="body_frame" value="base_link"/>
+        <param name="lidar_offset_x" value="0.0"/>
+        <param name="lidar_offset_y" value="0.0"/>
+        <param name="lidar_offset_z" value="0.12"/>
+        <param name="min_body_radius" value="0.60"/>
+        <param name="min_world_z" value="0.35"/>
+        <param name="max_world_z" value="3.8"/>
+    </node>
+
+    <!-- RViz UAV 3D mesh & trajectory visualization driven by /gazebo_bridge/odom -->
+    <node pkg="odom_visualization" name="odom_visualization" type="odom_visualization" output="screen">
+        <remap from="~odom" to="/gazebo_bridge/odom"/>
+        <param name="mesh_resource" value="package://odom_visualization/meshes/yunque-M.dae"/>
+        <param name="frame_id" value="world"/>
+        <param name="tf45" value="false"/>
+        <param name="color/a" value="1.0"/>
+        <param name="color/r" value="1.0"/>
+        <param name="color/g" value="1.0"/>
+        <param name="color/b" value="1.0"/>
+        <param name="covariance_scale" value="100.0"/>
+        <param name="robot_scale" value="1.0"/>
+    </node>
+</launch>

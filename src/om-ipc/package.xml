@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>om_ipc</name>
+  <version>1.0.0</version>
+  <description>On-Manifold MPC with Safe Flight Corridor (OM-IPC)</description>
+  <maintainer email="nan@example.com">nan</maintainer>
+
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>quadrotor_msgs</build_depend>
+  <exec_depend>quadrotor_msgs</exec_depend>
+
+  <export>
+  </export>
+</package>

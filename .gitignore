@@ -1,0 +1,26 @@
+# ROS / Catkin build artifacts
+/build/
+/devel/
+/logs/
+/.catkin_workspace
+/src/CMakeLists.txt
+
+# Runtime logs, rosbags, and recorded presentation videos (keep locally, do not bloat git)
+/sim_logs/
+/videos/
+*.bag
+*.log
+
+# Unimplemented future plans / personal thesis drafts (kept locally)
+/attitude_aware_ellipsoid_sfc_plan.md
+/thesis_design_and_roadmap.md
+
+# IDE / OS / Python caches
+.vscode/
+.idea/
+.DS_Store
+**/__pycache__/
+*.pyc
+*.pyo
+*.swp
+*~

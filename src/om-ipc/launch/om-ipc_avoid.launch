@@ -1,0 +1,79 @@
+<launch>
+    <!-- OM-IPC CTBR 闭环动态避障仿真：so3_quadrotor (use_bodyrate=true) + om_ipc_node + fast_avoid -->
+    <arg name="rviz" default="true"/>
+    <arg name="run_tag" default="dynamic_avoid"/>
+    <arg name="log_dir" default=""/>
+    <arg name="obs_dis" default="2.5"/>
+    <arg name="obs_v" default="10.0"/>
+
+    <node pkg="nodelet" type="nodelet" name="manager" args="manager" output="screen">
+        <param name="num_worker_threads" value="8"/>
+    </node>
+
+    <node pkg="nodelet" type="nodelet" name="so3_quadrotor" args="load so3_quadrotor/Nodelet manager" output="screen">
+        <rosparam file="$(find test_interface)/config/so3_quadrotor.yaml"/>
+        <param name="init_x" value="0.0"/>
+        <param name="init_y" value="0.0"/>
+        <param name="init_z" value="1.0"/>
+        <param name="use_bodyrate" value="true"/>
+        <param name="hover_thrust" value="0.7"/>
+        <param name="rate_loop_gain" value="100.0"/>
+        <remap from="~odom" to="/lidar_slam/odom"/>
+        <remap from="~so3cmd" to="so3_cmd"/>
+        <remap from="~bodyrate" to="/mavros/setpoint_raw/attitude"/>
+        <remap from="~imu" to="/lidar_slam/imu"/>
+        <remap from="~vis" to="vis"/>
+    </node>
+
+    <node pkg="odom_visualization" name="odom_visualization" type="odom_visualization" output="screen">
+        <remap from="~odom" to="/lidar_slam/odom"/>
+        <param name="mesh_resource" value="package://odom_visualization/meshes/yunque-M.dae"/>
+        <param name="tf45" value="true"/>
+        <param name="color/a" value="1.0"/>
+        <param name="color/r" value="1.0"/>
+        <param name="color/g" value="1.0"/>
+        <param name="color/b" value="1.0"/>
+        <param name="covariance_scale" value="100.0"/>
+        <param name="robot_scale" value="1.0"/>
+    </node>
+
+    <node pkg="om_ipc" type="om_ipc_node" name="om_ipc_node" output="screen">
+        <remap from="cmd"          to="/planning/pos_cmd"/>
+        <remap from="astar_path"   to="/astar/path"/>
+        <remap from="grid_map"     to="/astar/grid_map"/>
+        <remap from="sfc"          to="/mkr_arr"/>
+        <remap from="mpc_path"     to="/mpc/path"/>
+        <remap from="px4ctrl"      to="/mavros/setpoint_raw/attitude"/>
+        <remap from="goal_pub"     to="/mpc/goal"/>
+
+        <remap from="local_pc"     to="/pcl_render_node/cloud"/>
+        <remap from="odom"         to="/lidar_slam/odom"/>
+        <remap from="imu"          to="/lidar_slam/imu"/>
+        <remap from="goal"         to="/goal"/>
+        <remap from="rc_in"        to="/mavros/rc/in"/>
+
+        <rosparam command="load" file="$(find om_ipc)/config/param_avoid.yaml"/>
+        <param name="run_tag" value="$(arg run_tag)"/>
+        <param if="$(eval log_dir != '')" name="log_dir" value="$(arg log_dir)"/>
+    </node>
+
+    <node pkg="om_ipc" type="fast_avoid" name="fast_avoid" output="screen">
+        <param name="resolusion"   value="0.1"/>
+        <param name="obs_dis"      value="$(arg obs_dis)"/>
+        <param name="obs_v"        value="$(arg obs_v)"/>
+        <param name="obs_x"        value="7.0"/>
+        <param name="obs_y"        value="0.0"/>
+        <param name="obs_z"        value="2.0"/>
+        <param name="obs_l"        value="0.2"/>
+        <param name="obs_w"        value="0.2"/>
+        <param name="obs_h"        value="4.0"/>
+
+        <remap from="odom"         to="/lidar_slam/odom"/>
+        <remap from="goal"         to="/goal"/>
+        <remap from="local_pc"     to="/pcl_render_node/cloud"/>
+        <remap from="map"          to="/map/cloud"/>
+        <remap from="obs"          to="/obs/cloud"/>
+    </node>
+
+    <node if="$(arg rviz)" name="om_ipc_rviz" pkg="rviz" type="rviz" args="-d $(find om_ipc)/config/fast_obs.rviz"/>
+</launch>

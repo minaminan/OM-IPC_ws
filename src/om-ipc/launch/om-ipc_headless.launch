@@ -1,0 +1,29 @@
+<launch>
+    <!-- 无 GUI 版本，用于脚本化无头仿真测试
+         用法：roslaunch om_ipc om-ipc_headless.launch run_tag:=corridor_test -->
+    <arg name="run_tag" default="run"/>
+    <arg name="log_dir" default=""/>
+
+    <node pkg="om_ipc" type="om_ipc_node" name="om_ipc_node" output="screen">
+        <!-- publish topics -->
+        <remap from="cmd"          to="/planning/pos_cmd"/>
+        <remap from="astar_path"   to="/astar/path"/>
+        <remap from="grid_map"     to="/astar/grid_map"/>
+        <remap from="sfc"          to="/mkr_arr"/>
+        <remap from="mpc_path"     to="/mpc/path"/>
+        <remap from="px4ctrl"      to="/mavros/setpoint_raw/attitude"/>
+        <remap from="goal_pub"     to="/mpc/goal"/>
+
+        <!-- subscribe topics -->
+        <remap from="local_pc"     to="/pcl_render_node/cloud"/>
+        <remap from="odom"         to="/lidar_slam/odom"/>
+        <remap from="imu"          to="/lidar_slam/imu"/>
+        <remap from="goal"         to="/goal"/>
+        <remap from="rc_in"        to="/mavros/rc/in"/>
+
+        <rosparam command="load" file="$(find om_ipc)/config/param.yaml"/>
+
+        <param name="run_tag" value="$(arg run_tag)"/>
+        <param if="$(eval log_dir != '')" name="log_dir" value="$(arg log_dir)"/>
+    </node>
+</launch>

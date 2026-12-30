@@ -1,0 +1,64 @@
+#----------------- OM-IPC param -----------------#
+simulation:    true
+perfect_simu:  false
+frequency:     100.0
+ctrl_delay:    0.0
+sfc_dis:       0.3
+
+#----------------- Experiment log -----------------#
+# log_dir 不在本文件指定，默认写到 $HOME/.ros/om_ipc_logs，可用 rosparam 覆盖：
+#   <param name="log_dir" value="/abs/path"/>
+# run_tag 用于区分实验场景，如 corridor_test / forest_test
+run_tag:            "run"
+# 机体角速度指令软限幅阈值（rad/s），仅用于事件标记，当前不改动控制律
+rate_limit:         3.0
+# 跟踪误差超界阈值（m），用于 EV_TRACK_ERR 事件标记
+track_err_limit:    0.25
+
+thrust_limit:  0.4
+hover_esti:    false
+hover_perc:    0.7
+
+yaw_ctrl_flag: true
+yaw_gain:      0.5
+
+goal_x:        0.0
+goal_y:        0.0
+goal_z:        1.0
+
+astar:
+  resolution:  0.1
+  map_x_size:  20.0
+  map_y_size:  20.0
+  map_z_size:  3.0
+  expand_dyn:  0.5
+  expand_fix:  0.3
+
+fsm:
+  ref_dis:     3
+  path_dis:    0.05
+
+mpc:
+  horizon:     15
+  step:        0.05
+
+manifold_mpc:
+  Q_p:             15.0
+  Q_v:             12.0
+  Q_rp:            18.0
+  Q_yaw:           6.0
+  P_p:             30.0
+  P_v:             25.0
+  P_rp:            25.0
+  P_yaw:           8.0
+  R_aT:            0.8
+  R_omega:         1.0
+  R_du:            0.01
+  R_u_con:         0.05
+  # Align aT_max with BodyrateCtrlPub ceiling (0.9 * 9.81 / hover_perc=0.7 = 12.61 m/s^2)
+  aT_min:          4.0
+  aT_max:          12.4
+  omega_xy_max:    2.5
+  omega_z_max:     1.5
+  max_tilt_rad:    0.45
+  corridor_margin: 0.0

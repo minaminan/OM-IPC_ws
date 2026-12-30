@@ -1,0 +1,32 @@
+<launch>
+    <!-- OM-IPC planner/controller node configured for PX4 Gazebo SITL -->
+    <arg name="rviz" default="true"/>
+    <arg name="rviz_config" default="$(find om_ipc)/config/gazebo.rviz"/>
+    <arg name="param_file" default="$(find om_ipc)/config/param_gazebo.yaml"/>
+    <arg name="run_tag" default="gazebo_run"/>
+    <arg name="log_dir" default=""/>
+
+    <node pkg="om_ipc" type="om_ipc_node" name="om_ipc_node" output="screen">
+        <!-- publish topics -->
+        <remap from="cmd"          to="/planning/pos_cmd"/>
+        <remap from="astar_path"   to="/astar/path"/>
+        <remap from="grid_map"     to="/astar/grid_map"/>
+        <remap from="sfc"          to="/mkr_arr"/>
+        <remap from="mpc_path"     to="/mpc/path"/>
+        <remap from="px4ctrl"      to="/mavros/setpoint_raw/attitude"/>
+        <remap from="goal_pub"     to="/mpc/goal"/>
+
+        <!-- subscribe topics -->
+        <remap from="local_pc"     to="/gazebo_bridge/local_pc"/>
+        <remap from="odom"         to="/gazebo_bridge/odom"/>
+        <remap from="imu"          to="/gazebo_bridge/imu"/>
+        <remap from="goal"         to="/goal"/>
+        <remap from="rc_in"        to="/mavros/rc/in"/>
+
+        <rosparam command="load" file="$(arg param_file)"/>
+        <param name="run_tag" value="$(arg run_tag)"/>
+        <param if="$(eval log_dir != '')" name="log_dir" value="$(arg log_dir)"/>
+    </node>
+
+    <node if="$(arg rviz)" name="om_ipc_rviz" pkg="rviz" type="rviz" args="-d $(arg rviz_config)"/>
+</launch>
